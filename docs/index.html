@@ -590,6 +590,11 @@ python expand_qa.py --in data/tourism_qa.json --mode llm  --per-item 3   # 挖�
                   <td class="px-3 py-2.5">执行策略 Restricted</td>
                   <td class="px-3 py-2.5"><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></td>
                 </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-xs">Error: LoRA adapters are no longer supported</td>
+                  <td class="px-3 py-2.5">Ollama ≥ v0.34.1 已移除 <code>Modelfile</code> 的 <code>ADAPTER</code> 指令</td>
+                  <td class="px-3 py-2.5">改用 <code>merge_lora.py</code> 合并后转完整 GGUF 导入；或改用 <code>llama-server --lora</code>；或回退 Ollama &lt; v0.34.1</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -598,39 +603,124 @@ python expand_qa.py --in data/tourism_qa.json --mode llm  --per-item 3   # 挖�
         <!-- 7. 训练后：导出与挂载 -->
         <section id="lora-export" class="space-y-4">
           <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">7. 训练后：导出与挂载</h2>
-          <p class="text-sm">Ollama 里的 <code>.gguf</code> 只能推理，不能训练；LoRA 训完要转成 GGUF 才能挂回去（推荐 adapter 直连方案，产物不到 100 MB）：</p>
+          <p class="text-sm leading-relaxed">Ollama 里的 <code>.gguf</code> 只能推理，不能训练；LoRA 训完要转成 GGUF 才能挂回去。下面两个转换脚本无法手写，必须 clone <code>llama.cpp</code> 仓库：</p>
 
+          <div class="p-3.5 rounded-lg border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20 text-sm space-y-1">
+            <div class="font-semibold text-red-800 dark:text-red-300">重要版本变更：Ollama ≥ v0.34.1 已移除 ADAPTER 支持</div>
+            <p class="text-red-900/85 dark:text-red-200/85">
+              新版 Ollama 执行含 <code>ADAPTER</code> 的 Modelfile 会直接报 <code>Error: LoRA adapters are no longer supported</code>。如果你使用的是新版 Ollama，请直接走下方的<strong>方案一（合并为完整 GGUF）</strong>；如果不想合并，可改用 <code>llama-server --lora</code>（方案二）或回退至 Ollama v0.34.1 之前的版本。
+            </p>
+          </div>
+
+          <div class="overflow-x-auto rounded-lg border border-gh-border dark:border-gh-darkBorder">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gh-bgSubtle dark:bg-gh-darkSubtle border-b border-gh-border dark:border-gh-darkBorder">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">脚本</th>
+                  <th class="px-4 py-2.5 font-semibold">来源</th>
+                  <th class="px-4 py-2.5 font-semibold">用途</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gh-border dark:divide-gh-darkBorder">
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-xs">convert_hf_to_gguf.py</td>
+                  <td class="px-4 py-2.5 font-semibold">llama.cpp 仓库自带</td>
+                  <td class="px-4 py-2.5">把合并后的完整 HF 模型转 gguf（适配新版 Ollama）</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-xs">convert_lora_to_gguf.py</td>
+                  <td class="px-4 py-2.5">同上</td>
+                  <td class="px-4 py-2.5">直接把 adapter 转成 gguf，不合并（适配 llama-server / 旧版 Ollama）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="text-lg font-semibold">方案一：先合并再转完整 GGUF（新版 Ollama 推荐）</h3>
           <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
             <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
               <span>bash</span>
               <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
             </div>
-            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>python convert_lora_to_gguf.py --base ~/QWen2.5-7B --adapter ./lora_out/final \
-       --outfile qwen25-tourism-lora.gguf</code></pre>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code># 1. 合并 LoRA 权重到基座
+cd /mnt/d/codes/AI
+python merge_lora.py --base ~/QWen2.5-7B --adapter ./lora_out/final --out ./merged
+
+# 2. 克隆 llama.cpp 并转为完整 GGUF
+cd ~
+git clone --depth 1 git@github.com:ggerganov/llama.cpp.git   # 用 SSH，443 已通
+cd llama.cpp
+pip install -r requirements.txt
+
+python convert_hf_to_gguf.py /mnt/d/codes/AI/merged --outtype q8_0 \
+       --outfile ~/qwen25-tourism.gguf
+
+# 3. 拷贝到 Windows
+cp ~/qwen25-tourism.gguf /mnt/c/Users/Administrator/Downloads/</code></pre>
+          </div>
+          <div class="p-3.5 rounded-lg border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-900/20 text-sm">
+            <strong>内存提示：</strong><code>merge_lora.py</code> 峰值需约 <strong>26~30 GB</strong> 内存，启动时低于 26 GB 会警告。若 WSL 内存不足，可在 Windows 侧 <code>C:\Users\&lt;用户名&gt;\.wslconfig</code> 中临时增加 <code>swap=32GB</code>，执行 <code>wsl --shutdown</code> 重启后再跑合并，慢一点但不会触发 OOM killer。
           </div>
 
-          <h3 class="text-lg font-semibold">编写 Modelfile</h3>
+          <p class="text-sm leading-relaxed">Windows 侧 <code>Modelfile</code> 直接指向合并后的 GGUF（去掉 <code>ADAPTER</code> 行）：</p>
           <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
             <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
               <span>dockerfile</span>
               <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
             </div>
-            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code># Modelfile —— FROM 必须与训练基座同源同精度
-FROM qwen2.5:7b-instruct
-ADAPTER ./qwen25-tourism-lora.gguf
-PARAMETER temperature 0.7
-PARAMETER top_p 0.9
-SYSTEM 你是徽州与芜湖文旅讲解员，只回答与景点、历史、民俗、路线相关的问题。</code></pre>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code># Modelfile（新版 Ollama 适用）
+FROM ./qwen25-tourism.gguf
+PARAMETER temperature 0.7</code></pre>
           </div>
-
-          <h3 class="text-lg font-semibold">在 Windows Ollama 中挂载运行</h3>
           <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
             <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
               <span>powershell</span>
               <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
             </div>
-            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>ollama create tourism-7b -f Modelfile
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>cd C:\Users\Administrator\Downloads
+ollama create tourism-7b -f Modelfile
 ollama run tourism-7b "承志堂为什么叫民间小故宫？"</code></pre>
+          </div>
+
+          <h3 class="text-lg font-semibold">方案二：直连 LoRA GGUF，跳过 merge（适用于 llama-server / Ollama &lt; v0.34.1）</h3>
+          <p class="text-sm leading-relaxed">
+            不想做全量合并时，可直接导出约 40~80 MB 的 LoRA GGUF：
+          </p>
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>bash</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>cd ~/llama.cpp
+python convert_lora_to_gguf.py /mnt/d/codes/AI/lora_out/final \
+    --base /home/zhouwen/QWen2.5-7B \
+    --outfile /home/zhouwen/qwen25-tourism-lora.gguf
+
+cp ~/qwen25-tourism-lora.gguf /mnt/c/Users/Administrator/Downloads/</code></pre>
+          </div>
+          <div class="p-3.5 rounded-lg border-l-4 border-gh-accent dark:border-gh-darkAccent bg-blue-50 dark:bg-blue-900/20 text-sm">
+            注意：<strong>adapter 目录是位置参数</strong>，放最前面；<code>--base</code> 是可选项。如果报 <code>unrecognized arguments</code>，跑一下 <code>python convert_lora_to_gguf.py --help</code> 看当前版本的参数名（llama.cpp 改过几次接口）。
+          </div>
+
+          <p class="text-sm leading-relaxed">使用 <code>llama-server</code> 直接挂载（提供兼容 OpenAI 的 HTTP 接口）：</p>
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>bash</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>llama-server -m qwen2.5-7b-instruct.gguf --lora qwen25-tourism-lora.gguf --port 11434</code></pre>
+          </div>
+
+          <p class="text-sm leading-relaxed">若使用旧版 Ollama（&lt; v0.34.1），<code>Modelfile</code> 写法如下（<code>FROM</code> 必须和训练基座同源）：</p>
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>dockerfile</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code># Modelfile（仅限 Ollama &lt; v0.34.1）
+FROM qwen2.5:7b-instruct
+ADAPTER ./qwen25-tourism-lora.gguf
+PARAMETER temperature 0.7</code></pre>
           </div>
         </section>
 
