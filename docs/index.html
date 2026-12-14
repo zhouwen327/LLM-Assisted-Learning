@@ -144,6 +144,23 @@
             <li><a href="#lora-tips" onclick="jumpTo('lora','lora-tips')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">9. 省时提示</a></li>
           </ul>
         </div>
+
+        <!-- Section 3: Knowledge Base & Backend -->
+        <div>
+          <button onclick="switchDoc('kb')" data-nav="kb" class="nav-doc-btn w-full flex items-center justify-between px-3 py-1.5 rounded-md font-semibold text-left text-gh-text dark:text-gh-darkText hover:bg-gh-bgSubtle dark:hover:bg-gh-darkSubtle">
+            <span class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+              <span>知识库与后端服务</span>
+            </span>
+          </button>
+          <ul class="mt-1 ml-3 pl-3 border-l border-gh-border dark:border-gh-darkBorder space-y-1 text-gh-muted dark:text-gh-darkMuted">
+            <li><a href="#kb-arch" onclick="jumpTo('kb','kb-arch')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">1. 架构与核心配置</a></li>
+            <li><a href="#kb-rag" onclick="jumpTo('kb','kb-rag')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">2. 混合检索知识库 (RAG)</a></li>
+            <li><a href="#kb-decision" onclick="jumpTo('kb','kb-decision')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">3. 命中决策与兜底推理</a></li>
+            <li><a href="#kb-api" onclick="jumpTo('kb','kb-api')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">4. REST API 与语音口型</a></li>
+            <li><a href="#kb-ws" onclick="jumpTo('kb','kb-ws')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">5. WebSocket 多端联动</a></li>
+          </ul>
+        </div>
       </nav>
     </aside>
 
@@ -166,8 +183,8 @@
           </p>
         </div>
 
-        <!-- Two Main Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Three Main Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div onclick="switchDoc('frontend')" class="cursor-pointer group p-6 rounded-xl border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle/50 dark:bg-gh-darkSubtle/50 hover:border-gh-accent dark:hover:border-gh-darkAccent transition">
             <div class="flex items-center justify-between">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">README.md</span>
@@ -175,7 +192,7 @@
             </div>
             <h2 class="mt-4 text-xl font-bold group-hover:text-gh-accent dark:group-hover:text-gh-darkAccent">全息屏 AI 数字人前端</h2>
             <p class="mt-2 text-sm text-gh-muted dark:text-gh-darkMuted leading-relaxed">
-              纯原生 HTML/CSS/JS 单页应用，零框架、零打包。支持 GIF 与帧序列双模式动画、后端音频与口型同步、浏览器 TTS 降级、Web Speech 语音识别及全息屏布局旋转缩放面板。
+              纯原生 HTML/CSS/JS 单页应用，零框架、零打包。支持 GIF 与帧序列双模式动画、后端音频与口型同步、浏览器 TTS 降级、Web Speech 语音识别及全息屏布局校准面板。
             </p>
           </div>
 
@@ -184,9 +201,20 @@
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">README_LoRA.md</span>
               <svg class="w-5 h-5 text-gh-muted group-hover:text-emerald-500 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
             </div>
-            <h2 class="mt-4 text-xl font-bold group-hover:text-emerald-600 dark:group-hover:text-emerald-400">Qwen2.5 LoRA 微调实战手册</h2>
+            <h2 class="mt-4 text-xl font-bold group-hover:text-emerald-600 dark:group-hover:text-emerald-400">Qwen2.5 LoRA 微调手册</h2>
             <p class="mt-2 text-sm text-gh-muted dark:text-gh-darkMuted leading-relaxed">
-              单卡 RTX 2000 Ada (16 GB) + WSL2 Ubuntu 环境下的 4-bit QLoRA 全流程。涵盖数据集构建、超参配比、Transformers 5.x 避坑排错、GGUF 导出与 Ollama 挂载。
+              单卡 RTX 2000 Ada (16 GB) + WSL2 环境下的 4-bit QLoRA 全流程。涵盖数据集构建、超参配比、Transformers 5.x 避坑排错、GGUF 导出与 Ollama 挂载。
+            </p>
+          </div>
+
+          <div onclick="switchDoc('kb')" class="cursor-pointer group p-6 rounded-xl border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle/50 dark:bg-gh-darkSubtle/50 hover:border-purple-500 transition">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300">FastAPI + RAG</span>
+              <svg class="w-5 h-5 text-gh-muted group-hover:text-purple-500 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </div>
+            <h2 class="mt-4 text-xl font-bold group-hover:text-purple-600 dark:group-hover:text-purple-400">知识库与后端服务</h2>
+            <p class="mt-2 text-sm text-gh-muted dark:text-gh-darkMuted leading-relaxed">
+              基于 FastAPI 与 Ollama 的异步问答后端。集成 BM25 + 多语言向量双阶段混合检索知识库、edge-tts 语音口型生成及 WebSocket 大屏/VR 实时联动。
             </p>
           </div>
         </div>
@@ -770,11 +798,214 @@ PARAMETER temperature 0.7</code></pre>
           </ul>
         </section>
 
-        <!-- Bottom Prev -->
+        <!-- Bottom Prev/Next -->
         <div class="pt-6 border-t border-gh-border dark:border-gh-darkBorder flex items-center justify-between gap-4">
           <button onclick="switchDoc('frontend')" class="px-4 py-2.5 rounded-lg border border-gh-border dark:border-gh-darkBorder hover:border-gh-accent text-sm text-left">
             <div class="text-xs text-gh-muted dark:text-gh-darkMuted">上一篇</div>
             <div class="font-semibold">← 全息屏 AI 数字人前端</div>
+          </button>
+          <button onclick="switchDoc('kb')" class="px-4 py-2.5 rounded-lg border border-gh-border dark:border-gh-darkBorder hover:border-gh-accent text-sm text-right">
+            <div class="text-xs text-gh-muted dark:text-gh-darkMuted">下一篇</div>
+            <div class="font-semibold">知识库与后端服务 →</div>
+          </button>
+        </div>
+      </article>
+
+      <!-- ==================== VIEW 4: KNOWLEDGE BASE & BACKEND ==================== -->
+      <article id="doc-kb" class="doc-view doc-prose hidden space-y-8">
+        <div class="text-xs text-gh-muted dark:text-gh-darkMuted flex items-center gap-1.5">
+          <button onclick="switchDoc('overview')" class="hover:underline">Docs</button>
+          <span>/</span>
+          <span class="text-gh-text dark:text-gh-darkText font-medium">知识库与后端服务</span>
+        </div>
+
+        <div class="border-b border-gh-border dark:border-gh-darkBorder pb-5 space-y-3">
+          <h1 class="text-3xl font-bold tracking-tight">知识库与 FastAPI 后端服务</h1>
+          <p class="text-gh-muted dark:text-gh-darkMuted">
+            面向全息屏数字人与 VR 设备的多端文旅问答后端。采用 <strong>BM25 + 多语言向量双阶段混合检索</strong> 优先命中本地知识库，未命中时自动降级调用 Ollama 模型推理，并支持可选的 <code>edge-tts</code> 语音与口型数据生成。
+          </p>
+        </div>
+
+        <!-- 1. 架构与核心配置 -->
+        <section id="kb-arch" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">1. 架构与核心配置</h2>
+          <p class="text-sm leading-relaxed">
+            后端由主服务（FastAPI + Uvicorn，默认监听 <code>0.0.0.0:8080</code>）与知识库模块 <code>knowledges.py</code> 组成。启动时会自动连接 Ollama 检测目标模型是否就绪，并加载 <code>data/tourism_qa.json</code> 构建索引。
+          </p>
+          <div class="overflow-x-auto rounded-lg border border-gh-border dark:border-gh-darkBorder">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gh-bgSubtle dark:bg-gh-darkSubtle border-b border-gh-border dark:border-gh-darkBorder">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">配置项</th>
+                  <th class="px-4 py-2.5 font-semibold">默认值</th>
+                  <th class="px-4 py-2.5 font-semibold">说明</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gh-border dark:divide-gh-darkBorder text-xs sm:text-sm">
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-xs">OLLAMA_BASE_URL</td>
+                  <td class="px-4 py-2.5 font-mono text-xs">http://localhost:11434</td>
+                  <td class="px-4 py-2.5">Ollama 推理服务地址（通过 <code>AsyncClient</code> 异步调用）</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-xs">OLLAMA_MODEL</td>
+                  <td class="px-4 py-2.5 font-mono text-xs">qwen2.5:7b</td>
+                  <td class="px-4 py-2.5">推理模型名称，微调后可改为 <code>tourism-7b</code> 或 <code>hongcun-7b</code></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-xs">ENABLE_TTS</td>
+                  <td class="px-4 py-2.5 font-mono text-xs">False</td>
+                  <td class="px-4 py-2.5">是否开启后端 <code>edge-tts</code> 合成音频及口型数据；关闭时前端自动降级浏览器 TTS</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-xs">AUDIO_DIR</td>
+                  <td class="px-4 py-2.5 font-mono text-xs">static/audio</td>
+                  <td class="px-4 py-2.5">合成 MP3 存放目录，每次查询自动清理超过 10 分钟的过期音频</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-xs">HF_ENDPOINT</td>
+                  <td class="px-4 py-2.5 font-mono text-xs">https://hf-mirror.com</td>
+                  <td class="px-4 py-2.5">在 <code>knowledges.py</code> 中预设国内镜像，加速加载嵌入模型</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. 混合检索知识库 -->
+        <section id="kb-rag" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">2. 混合检索知识库（knowledges.py）</h2>
+          <p class="text-sm leading-relaxed">
+            <code>KnowledgeBase</code> 类加载 <code>data/tourism_qa.json</code> 时会自动兼容顶层为 <code>list</code> 或 <code>dict</code> 的格式，同时兼容 <code>question / answer</code> 与 <code>instruction / output</code> 字段，自动跳过缺失或空答案条目。
+          </p>
+
+          <h3 class="text-lg font-semibold">中英文混合分词策略</h3>
+          <p class="text-sm leading-relaxed">
+            <code>tokenize(text)</code> 无需外部中文分词库：英文与数字按词切分（<code>[a-z0-9]+</code>），中文按<strong>单字 + 相邻二元组（bigram）</strong>切分，兼顾专有名词（如“承志堂”“宏村”）的精确匹配与容错率。
+          </p>
+
+          <h3 class="text-lg font-semibold">两阶段检索流程（search）</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle/50 dark:bg-gh-darkSubtle/50">
+              <div class="font-semibold text-base mb-1.5">第一阶段：BM25 快速初筛</div>
+              <p class="text-gh-muted dark:text-gh-darkMuted leading-relaxed">
+                默认参数 <code>k1 = 1.5</code>、<code>b = 0.75</code>，基于问题文本的 IDF 与词频计算 BM25 分数，快速筛出 <strong>Top-20</strong> 候选条目，避免全库向量编码耗时过长。
+              </p>
+            </div>
+            <div class="p-4 rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle/50 dark:bg-gh-darkSubtle/50">
+              <div class="font-semibold text-base mb-1.5">第二阶段：多语言向量精排</div>
+              <p class="text-gh-muted dark:text-gh-darkMuted leading-relaxed">
+                使用 <code>paraphrase-multilingual-MiniLM-L12-v2</code> 对用户问题与候选条目（<code>question + answer</code>）编码并计算余弦相似度，按混合权重重排返回 <code>top_k=3</code>。
+              </p>
+            </div>
+          </div>
+
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>python — 混合打分公式</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>similarity = float(F.cosine_similarity(query_emb.unsqueeze(0), entry_emb.unsqueeze(0)))
+hybrid_score = 0.3 * (bm25_score / 100) + 0.7 * similarity</code></pre>
+          </div>
+        </section>
+
+        <!-- 3. 命中决策与兜底推理 -->
+        <section id="kb-decision" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">3. 命中决策与兜底推理</h2>
+          <p class="text-sm leading-relaxed">
+            检索出 Top1 和 Top2 后，<code>should_use_kb()</code> 通过双重门限判断是否直接采用知识库答案，防止“勉强匹配”导致答非所问：
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm leading-relaxed">
+            <li><strong>绝对分数门限</strong>：<code>top1_score &gt;= 0.55</code>（<code>similarity_threshold</code>），低于此值判定为 <code>similarity_too_low</code>；</li>
+            <li><strong>区分度门限</strong>：<code>top1_score - top2_score &gt;= 0.08</code>（<code>gap_threshold</code>），若前两条分数过于接近则判定为 <code>gap_too_small</code>，交由大模型综合生成；</li>
+            <li><strong>置信度分级</strong>：命中后返回 <code>high</code>（&gt;0.7）、<code>medium</code>（&gt;0.6）或 <code>low</code>，并写入响应的 <code>debug</code> 字段方便调优；</li>
+            <li><strong>模型兜底</strong>：未命中或请求传入 <code>use_rag: false</code> 时，调用 <code>ollama_client.generate()</code>（<code>temperature=0.6</code>, <code>top_p=0.85</code>, <code>num_predict=256</code>）生成简洁回答。</li>
+          </ul>
+        </section>
+
+        <!-- 4. REST API 与语音口型 -->
+        <section id="kb-api" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">4. REST API 与语音口型</h2>
+          <p class="text-sm leading-relaxed">
+            主查询端点为 <code>POST /query</code>，与前端 <code>woman.html</code> 直接对接；同时挂载 <code>/static</code> 静态目录，根路径 <code>GET /</code> 返回 <code>static/index.html</code>。
+          </p>
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>json — POST /query 完整响应示例</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>{
+  "status": "success",
+  "device_id": "screen_001",
+  "query": "承志堂为什么叫民间小故宫？",
+  "answer": "承志堂建于清咸丰年间……",
+  "source": "knowledge_base",          // knowledge_base | ollama_model | error
+  "audio_url": "/static/audio/response_1710000000000.mp3",
+  "lip_sync_data": [
+    { "time": 0, "value": 0.52 },
+    { "time": 50, "value": 0.98 }
+  ],
+  "debug": {
+    "hit_count": 3,
+    "max_score": 0.84,
+    "kb_decision": true,
+    "kb_reason": { "reason": "kb_accepted", "score": 0.84, "confidence": "high" }
+  },
+  "timestamp": "2026-12-14T10:30:00.000000"
+}</code></pre>
+          </div>
+          <p class="text-sm leading-relaxed">
+            当 <code>ENABLE_TTS = True</code> 时，后端调用 <code>edge_tts</code>（默认音色 <code>zh-CN-XiaoxiaoNeural</code>）合成 MP3，按每分钟 170 字估算时长，并以 <strong>50 ms</strong> 为步长生成基于正弦波 + 随机扰动的 <code>lip_sync_data</code>（值域 0~1），供前端帧序列模式驱动口型。
+          </p>
+        </section>
+
+        <!-- 5. WebSocket 多端联动 -->
+        <section id="kb-ws" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">5. WebSocket 多端联动（/ws/sync）</h2>
+          <p class="text-sm leading-relaxed">
+            提供全息大屏（<code>screen_001</code>）与 VR 设备（<code>vr_001</code>）之间的实时双向消息协议：
+          </p>
+          <div class="overflow-x-auto rounded-lg border border-gh-border dark:border-gh-darkBorder">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gh-bgSubtle dark:bg-gh-darkSubtle border-b border-gh-border dark:border-gh-darkBorder">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">消息类型 (type)</th>
+                  <th class="px-4 py-2.5 font-semibold">触发来源</th>
+                  <th class="px-4 py-2.5 font-semibold">服务端动作与下发消息</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gh-border dark:divide-gh-darkBorder text-xs sm:text-sm">
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-xs">handshake</td>
+                  <td class="px-4 py-2.5">任意端</td>
+                  <td class="px-4 py-2.5">返回 <code>handshake_ack</code> 与服务端时间戳</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-xs">heartbeat</td>
+                  <td class="px-4 py-2.5">任意端</td>
+                  <td class="px-4 py-2.5">返回 <code>heartbeat_ack</code>（<code>sync_delay_ms: 50</code>）</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-xs">screen_interaction</td>
+                  <td class="px-4 py-2.5">大屏热点点击</td>
+                  <td class="px-4 py-2.5">自动构造「介绍{hotspot_id}」推理，回传 <code>screen_response</code> 并向 VR 下发 <code>vr_sync_command</code>（<code>rotate_to_hotspot</code>）</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-xs">vr_speech_query</td>
+                  <td class="px-4 py-2.5">VR 语音提问</td>
+                  <td class="px-4 py-2.5">推理后向 VR 返回 <code>vr_response</code>（<code>should_speak: true</code>），同时向大屏推送 <code>screen_sync_display</code> 同步展示文本</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Bottom Prev/Next -->
+        <div class="pt-6 border-t border-gh-border dark:border-gh-darkBorder flex items-center justify-between gap-4">
+          <button onclick="switchDoc('lora')" class="px-4 py-2.5 rounded-lg border border-gh-border dark:border-gh-darkBorder hover:border-gh-accent text-sm text-left">
+            <div class="text-xs text-gh-muted dark:text-gh-darkMuted">上一篇</div>
+            <div class="font-semibold">← Qwen2.5 LoRA 微调手册</div>
           </button>
           <button onclick="switchDoc('overview')" class="px-4 py-2.5 rounded-lg border border-gh-border dark:border-gh-darkBorder hover:border-gh-accent text-sm text-right">
             <div class="text-xs text-gh-muted dark:text-gh-darkMuted">返回</div>
