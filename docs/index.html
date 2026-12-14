@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文旅 AI 数字人 &amp; Qwen2.5 LoRA 文档 | GitHub Docs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            gh: {
+              bg: '#ffffff',
+              bgSubtle: '#f6f8fa',
+              border: '#d0d7de',
+              text: '#1f2328',
+              muted: '#636c76',
+              accent: '#0969da',
+              darkBg: '#0d1117',
+              darkSubtle: '#161b22',
+              darkBorder: '#30363d',
+              darkText: '#e6edf3',
+              darkMuted: '#8d96a0',
+              darkAccent: '#58a6ff'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", Helvetica, Arial, sans-serif;
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
+    }
+    .doc-prose h2 {
+      scroll-margin-top: 5rem;
+    }
+    .doc-prose h3 {
+      scroll-margin-top: 5rem;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(128, 128, 128, 0.3);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-gh-bg text-gh-text dark:bg-gh-darkBg dark:text-gh-darkText antialiased transition-colors duration-150">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 h-16 border-b border-gh-border dark:border-gh-darkBorder bg-gh-bg/95 dark:bg-gh-darkBg/95 backdrop-blur">
+    <div class="max-w-screen-2xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
+      <!-- Left: Mobile menu + Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-md border border-gh-border dark:border-gh-darkBorder hover:bg-gh-bgSubtle dark:hover:bg-gh-darkSubtle" aria-label="打开导航菜单">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <a href="#overview" onclick="switchDoc('overview')" class="flex items-center gap-2.5 group">
+          <svg class="w-8 h-8 text-gh-text dark:text-gh-darkText shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+          <div class="flex items-center gap-2 truncate">
+            <span class="font-semibold text-base tracking-tight">文旅 AI Docs</span>
+            <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full border border-gh-border dark:border-gh-darkBorder text-gh-muted dark:text-gh-darkMuted font-medium">Qwen2.5-7B</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Center/Right: Search + Theme Toggle -->
+      <div class="flex items-center gap-3">
+        <div class="relative hidden md:block w-72">
+          <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gh-muted dark:text-gh-darkMuted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input id="searchInput" type="text" placeholder="搜索文档... (按 / 聚焦)" class="w-full pl-9 pr-3 py-1.5 text-sm rounded-md border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle focus:outline-none focus:ring-2 focus:ring-gh-accent dark:focus:ring-gh-darkAccent" />
+          <div id="searchResults" class="hidden absolute left-0 right-0 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bg dark:bg-gh-darkSubtle shadow-xl z-50 divide-y divide-gh-border dark:divide-gh-darkBorder"></div>
+        </div>
+
+        <button id="themeToggle" class="p-2 rounded-md border border-gh-border dark:border-gh-darkBorder hover:bg-gh-bgSubtle dark:hover:bg-gh-darkSubtle text-gh-muted dark:text-gh-darkMuted" title="切换明暗主题" aria-label="切换明暗主题">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Layout -->
+  <div class="max-w-screen-2xl mx-auto flex">
+
+    <!-- Left Sidebar -->
+    <aside id="leftSidebar" class="fixed inset-y-0 left-0 z-30 w-72 pt-16 lg:pt-0 lg:sticky lg:top-16 lg:h-screen lg:overflow-y-auto border-r border-gh-border dark:border-gh-darkBorder bg-gh-bg dark:bg-gh-darkBg transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <nav class="p-4 space-y-6 text-sm">
+        <!-- Overview -->
+        <div>
+          <button onclick="switchDoc('overview')" data-nav="overview" class="nav-doc-btn w-full flex items-center gap-2 px-3 py-2 rounded-md font-semibold text-left hover:bg-gh-bgSubtle dark:hover:bg-gh-darkSubtle">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span>文档总览</span>
+          </button>
+        </div>
+
+        <!-- Section 1: Frontend Digital Human -->
+        <div>
+          <button onclick="switchDoc('frontend')" data-nav="frontend" class="nav-doc-btn w-full flex items-center justify-between px-3 py-1.5 rounded-md font-semibold text-left text-gh-text dark:text-gh-darkText hover:bg-gh-bgSubtle dark:hover:bg-gh-darkSubtle">
+            <span class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-gh-accent dark:text-gh-darkAccent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              <span>全息屏 AI 数字人前端</span>
+            </span>
+          </button>
+          <ul class="mt-1 ml-3 pl-3 border-l border-gh-border dark:border-gh-darkBorder space-y-1 text-gh-muted dark:text-gh-darkMuted">
+            <li><a href="#fe-structure" onclick="jumpTo('frontend','fe-structure')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">一、目录结构</a></li>
+            <li><a href="#fe-quickstart" onclick="jumpTo('frontend','fe-quickstart')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">二、快速开始</a></li>
+            <li><a href="#fe-modes" onclick="jumpTo('frontend','fe-modes')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">三、动画与素材模式</a></li>
+            <li><a href="#fe-features" onclick="jumpTo('frontend','fe-features')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">四、页面功能与控件</a></li>
+            <li><a href="#fe-api" onclick="jumpTo('frontend','fe-api')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">五、后端接口约定</a></li>
+            <li><a href="#fe-config" onclick="jumpTo('frontend','fe-config')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">六、配置项一览</a></li>
+            <li><a href="#fe-demo" onclick="jumpTo('frontend','fe-demo')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">八、演示页说明</a></li>
+            <li><a href="#fe-faq" onclick="jumpTo('frontend','fe-faq')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">九、常见问题与排查</a></li>
+          </ul>
+        </div>
+
+        <!-- Section 2: LoRA Fine-tuning -->
+        <div>
+          <button onclick="switchDoc('lora')" data-nav="lora" class="nav-doc-btn w-full flex items-center justify-between px-3 py-1.5 rounded-md font-semibold text-left text-gh-text dark:text-gh-darkText hover:bg-gh-bgSubtle dark:hover:bg-gh-darkSubtle">
+            <span class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+              <span>Qwen2.5 LoRA 微调手册</span>
+            </span>
+          </button>
+          <ul class="mt-1 ml-3 pl-3 border-l border-gh-border dark:border-gh-darkBorder space-y-1 text-gh-muted dark:text-gh-darkMuted">
+            <li><a href="#lora-structure" onclick="jumpTo('lora','lora-structure')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">1. 目录结构</a></li>
+            <li><a href="#lora-quickstart" onclick="jumpTo('lora','lora-quickstart')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">2. 快速开始</a></li>
+            <li><a href="#lora-dataset" onclick="jumpTo('lora','lora-dataset')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">3. 数据集与扩充</a></li>
+            <li><a href="#lora-params" onclick="jumpTo('lora','lora-params')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">4. 训练参数配置</a></li>
+            <li><a href="#lora-troubleshoot" onclick="jumpTo('lora','lora-troubleshoot')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">6. 排错表 (v5.x)</a></li>
+            <li><a href="#lora-export" onclick="jumpTo('lora','lora-export')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">7. 导出与 Ollama 挂载</a></li>
+            <li><a href="#lora-checklist" onclick="jumpTo('lora','lora-checklist')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">8. 验收清单</a></li>
+            <li><a href="#lora-tips" onclick="jumpTo('lora','lora-tips')" class="block py-1 px-2 rounded hover:text-gh-accent dark:hover:text-gh-darkAccent">9. 省时提示</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Mobile Backdrop -->
+    <div id="mobileBackdrop" class="hidden fixed inset-0 z-20 bg-black/40 lg:hidden"></div>
+
+    <!-- Center Main Content -->
+    <main class="flex-1 min-w-0 px-5 sm:px-10 py-8 max-w-4xl mx-auto">
+
+      <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+      <article id="doc-overview" class="doc-view doc-prose space-y-8">
+        <div class="text-xs text-gh-muted dark:text-gh-darkMuted flex items-center gap-1.5">
+          <span>Docs</span><span>/</span><span class="text-gh-text dark:text-gh-darkText font-medium">总览</span>
+        </div>
+
+        <div class="border-b border-gh-border dark:border-gh-darkBorder pb-6">
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">文旅 AI 数字人项目文档</h1>
+          <p class="mt-3 text-base text-gh-muted dark:text-gh-darkMuted leading-relaxed">
+            本站点汇总了面向竖放全息屏的<strong>原生 AI 数字人交互前端</strong>，以及在单卡 16 GB 显存下将 <strong>Qwen2.5-7B-Instruct</strong> 微调为徽州 / 芜湖文旅讲解员的完整 <strong>QLoRA 实战手册</strong>。
+          </p>
+        </div>
+
+        <!-- Two Main Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div onclick="switchDoc('frontend')" class="cursor-pointer group p-6 rounded-xl border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle/50 dark:bg-gh-darkSubtle/50 hover:border-gh-accent dark:hover:border-gh-darkAccent transition">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">README.md</span>
+              <svg class="w-5 h-5 text-gh-muted group-hover:text-gh-accent dark:group-hover:text-gh-darkAccent transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </div>
+            <h2 class="mt-4 text-xl font-bold group-hover:text-gh-accent dark:group-hover:text-gh-darkAccent">全息屏 AI 数字人前端</h2>
+            <p class="mt-2 text-sm text-gh-muted dark:text-gh-darkMuted leading-relaxed">
+              纯原生 HTML/CSS/JS 单页应用，零框架、零打包。支持 GIF 与帧序列双模式动画、后端音频与口型同步、浏览器 TTS 降级、Web Speech 语音识别及全息屏布局旋转缩放面板。
+            </p>
+          </div>
+
+          <div onclick="switchDoc('lora')" class="cursor-pointer group p-6 rounded-xl border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle/50 dark:bg-gh-darkSubtle/50 hover:border-emerald-500 transition">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">README_LoRA.md</span>
+              <svg class="w-5 h-5 text-gh-muted group-hover:text-emerald-500 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </div>
+            <h2 class="mt-4 text-xl font-bold group-hover:text-emerald-600 dark:group-hover:text-emerald-400">Qwen2.5 LoRA 微调实战手册</h2>
+            <p class="mt-2 text-sm text-gh-muted dark:text-gh-darkMuted leading-relaxed">
+              单卡 RTX 2000 Ada (16 GB) + WSL2 Ubuntu 环境下的 4-bit QLoRA 全流程。涵盖数据集构建、超参配比、Transformers 5.x 避坑排错、GGUF 导出与 Ollama 挂载。
+            </p>
+          </div>
+        </div>
+
+        <!-- Architecture Quick Summary -->
+        <div class="rounded-lg border border-gh-border dark:border-gh-darkBorder p-5 bg-gh-bg dark:bg-gh-darkSubtle/30">
+          <h3 class="text-base font-semibold mb-3">端到端系统链路</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+            <div class="p-3 rounded-md bg-gh-bgSubtle dark:bg-gh-darkSubtle border border-gh-border dark:border-gh-darkBorder">
+              <div class="font-semibold text-gh-accent dark:text-gh-darkAccent">1. 模型微调 (WSL2)</div>
+              <p class="mt-1 text-gh-muted dark:text-gh-darkMuted">Qwen2.5-7B-Instruct + 4-bit QLoRA 训练，导出约 40 MB LoRA 权重并转为 GGUF。</p>
+            </div>
+            <div class="p-3 rounded-md bg-gh-bgSubtle dark:bg-gh-darkSubtle border border-gh-border dark:border-gh-darkBorder">
+              <div class="font-semibold text-emerald-600 dark:text-emerald-400">2. 推理服务 (Windows)</div>
+              <p class="mt-1 text-gh-muted dark:text-gh-darkMuted">通过 Ollama 挂载 <code>tourism-7b</code> 模型，后端暴露 <code>POST /query</code> 问答与语音合成接口。</p>
+            </div>
+            <div class="p-3 rounded-md bg-gh-bgSubtle dark:bg-gh-darkSubtle border border-gh-border dark:border-gh-darkBorder">
+              <div class="font-semibold text-purple-600 dark:text-purple-400">3. 全息屏展示 (前端)</div>
+              <p class="mt-1 text-gh-muted dark:text-gh-darkMuted">部署 <code>woman.html</code> 与 <code>images/</code>，支持语音提问、口型/GIF 播报与画面旋转校准。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== VIEW 2: FRONTEND (README.md) ==================== -->
+      <article id="doc-frontend" class="doc-view doc-prose hidden space-y-8">
+        <div class="text-xs text-gh-muted dark:text-gh-darkMuted flex items-center gap-1.5">
+          <button onclick="switchDoc('overview')" class="hover:underline">Docs</button>
+          <span>/</span>
+          <span class="text-gh-text dark:text-gh-darkText font-medium">全息屏 AI 数字人前端</span>
+        </div>
+
+        <div class="border-b border-gh-border dark:border-gh-darkBorder pb-5">
+          <h1 class="text-3xl font-bold tracking-tight">全息屏 AI 数字人网页（README.md）</h1>
+          <p class="mt-2 text-gh-muted dark:text-gh-darkMuted">
+            面向竖放全息屏和大屏展示的单页 AI 数字人网页。由纯原生 HTML、CSS、JavaScript 构成，无需框架或打包，可直接打开或部署到静态服务器。
+          </p>
+        </div>
+
+        <!-- 一、目录结构 -->
+        <section id="fe-structure" class="space-y-3">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">一、目录结构</h2>
+          <p class="text-sm leading-relaxed">部署时需完整保留 <code>woman.html</code> 与 <code>images/</code> 目录；页面内引用的本地素材只有 <code>images/avatar.gif</code> 与 <code>images/avatar_idle.webp</code>。</p>
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>text</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>.
+├── woman.html                 # 正式部署页面（默认 GIF 模式，可切换帧序列模式）
+├── woman-frames-demo.html     # 在线演示构建稿（不接后端问答）
+└── images/
+    ├── avatar.gif             # 说话播报时的动态 GIF
+    └── avatar_idle.webp       # 待机静态首帧</code></pre>
+          </div>
+        </section>
+
+        <!-- 二、快速开始 -->
+        <section id="fe-quickstart" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">二、快速开始</h2>
+          <h3 class="text-lg font-semibold">1. 本地预览</h3>
+          <p class="text-sm leading-relaxed">保持目录结构不变，直接用浏览器打开 <code>woman.html</code>；或起一个静态服务：</p>
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>bash</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>python -m http.server 8080</code></pre>
+          </div>
+
+          <h3 class="text-lg font-semibold">2. 接入后端</h3>
+          <p class="text-sm leading-relaxed">打开 <code>woman.html</code>，修改顶部 <code>&lt;script&gt;</code> 配置区里的后端地址 <code>API_BASE</code>，使页面向 <code>API_BASE/query</code> 发送 POST 请求。</p>
+
+          <h3 class="text-lg font-semibold">3. 部署</h3>
+          <p class="text-sm leading-relaxed">把 <code>woman.html</code> 和 <code>images/</code> 整个目录一起上传到静态服务器 / 全息屏本机即可。</p>
+        </section>
+
+        <!-- 三、动画与素材模式 -->
+        <section id="fe-modes" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">三、动画与素材模式</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle/50 dark:bg-gh-darkSubtle/50">
+              <div class="font-semibold text-base mb-1.5">GIF 模式（正式页默认）</div>
+              <p class="text-gh-muted dark:text-gh-darkMuted leading-relaxed">
+                以静态首帧（<code>avatar_idle.webp</code>）待机，回答播报时切换播放动态 <code>avatar.gif</code>，播报结束后自动恢复静态图。
+              </p>
+            </div>
+            <div class="p-4 rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle/50 dark:bg-gh-darkSubtle/50">
+              <div class="font-semibold text-base mb-1.5">帧序列模式</div>
+              <p class="text-gh-muted dark:text-gh-darkMuted leading-relaxed">
+                可循环播放整段表演，或按后端返回的口型数据（<code>lip_sync_data</code>）精确映射帧号；素材加载不足 <code>MIN_FRAMES</code> 时会自动降级回退三帧图。
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 四、页面功能与控件 -->
+        <section id="fe-features" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">四、页面功能与控件</h2>
+          <h3 class="text-lg font-semibold">1. 对话与播报</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm leading-relaxed">
+            <li>输入框提问 → POST 后端 <code>/query</code>；</li>
+            <li>后端返回 <code>audio_url</code> 时优先播放后端合成音频，并按 <code>lip_sync_data</code> 驱动口型；</li>
+            <li>没有音频时降级为浏览器 TTS 朗读（<code>speechSynthesis</code>），长回答自动分句排队，避免单次播报被截断；</li>
+            <li>语音播报可通过面板「语音」开关关闭 / 打开，设置记在本机。</li>
+          </ul>
+
+          <h3 class="text-lg font-semibold">2. 语音识别</h3>
+          <p class="text-sm leading-relaxed">通过浏览器原生 <strong>Web Speech API</strong> 实现语音输入，需要 <strong>HTTPS 或 localhost</strong> 环境、麦克风安全权限及浏览器支持。</p>
+
+          <h3 class="text-lg font-semibold">3. 布局校准面板</h3>
+          <p class="text-sm leading-relaxed">支持旋转、移动和缩放整页画面、一键复位布局，并控制回答气泡显隐及语音播报开关；所有状态均持久化保存在 <code>localStorage</code>。</p>
+        </section>
+
+        <!-- 五、后端接口约定 -->
+        <section id="fe-api" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">五、后端接口约定</h2>
+          <p class="text-sm">接口地址：<code>POST {API_BASE}/query</code></p>
+
+          <h3 class="text-lg font-semibold">请求 Body</h3>
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>json</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>{
+  "device_id": "screen_web_demo",
+  "query": "用户提问内容",
+  "use_rag": true
+}</code></pre>
+          </div>
+
+          <h3 class="text-lg font-semibold">响应 Body</h3>
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>json</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>{
+  "status": "success",
+  "answer": "回答文本",
+  "source": "knowledge_base",
+  "audio_url": "https://或相对路径/合成音频.wav",
+  "lip_sync_data": []
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- 六、配置项一览 -->
+        <section id="fe-config" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">六、配置项一览</h2>
+          <p class="text-sm">以下常量均位于 <code>woman.html</code> 顶部 <code>&lt;script&gt;</code> 的配置区，集中修改即可：</p>
+          <div class="overflow-x-auto rounded-lg border border-gh-border dark:border-gh-darkBorder">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gh-bgSubtle dark:bg-gh-darkSubtle border-b border-gh-border dark:border-gh-darkBorder">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">配置项</th>
+                  <th class="px-4 py-2.5 font-semibold">说明</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gh-border dark:divide-gh-darkBorder">
+                <tr><td class="px-4 py-2.5 font-mono text-xs">API_BASE</td><td class="px-4 py-2.5">后端服务基础地址，页面会向 <code>API_BASE/query</code> 发起请求</td></tr>
+                <tr><td class="px-4 py-2.5 font-mono text-xs">素材模式</td><td class="px-4 py-2.5">切换 GIF 模式（默认）或帧序列模式</td></tr>
+                <tr><td class="px-4 py-2.5 font-mono text-xs">帧目录 / FRAME_URLS</td><td class="px-4 py-2.5">帧序列素材目录或图床 / CDN 地址列表</td></tr>
+                <tr><td class="px-4 py-2.5 font-mono text-xs">帧率 &amp; 待机帧</td><td class="px-4 py-2.5">控制帧序列播放 FPS 与待机时显示的静态帧</td></tr>
+                <tr><td class="px-4 py-2.5 font-mono text-xs">MIN_FRAMES</td><td class="px-4 py-2.5">帧素材最低可用数量，不足时自动触发三帧图兜底降级</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 八、演示页说明 -->
+        <section id="fe-demo" class="space-y-3">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">八、演示页说明</h2>
+          <div class="p-4 rounded-lg border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-900/20 text-sm space-y-1.5">
+            <div class="font-semibold text-amber-800 dark:text-amber-300">注意：请勿将演示稿直接用于生产后端</div>
+            <p class="text-amber-900/80 dark:text-amber-200/80"><code>woman-frames-demo.html</code> 是用于在线预览的演示构建稿：素材使用平台托管地址，内置自动循环演示（说话数秒 → 待机数秒），<strong>不接后端问答</strong>。正式部署请使用 <code>woman.html</code>。</p>
+          </div>
+        </section>
+
+        <!-- 九、常见问题与排查 -->
+        <section id="fe-faq" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">九、常见问题与排查</h2>
+          <h3 class="text-lg font-semibold">画面白屏 / 帧裂图</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm leading-relaxed">
+            <li>本地部署时确认 <code>images/</code> 与 <code>woman.html</code> 在同一目录；</li>
+            <li>线上发布时，JS 代码里动态拼接的图片路径不会被发布链路打包，这类素材要走图床 / CDN 并填进 <code>FRAME_URLS</code>；</li>
+            <li>帧素材加载不足 <code>MIN_FRAMES</code> 时会自动回退三帧图，属正常兜底行为。</li>
+          </ul>
+          <h3 class="text-lg font-semibold">语音识别不可用</h3>
+          <p class="text-sm leading-relaxed">检查当前页面是否通过 <code>https://</code> 或 <code>http://localhost</code> 访问，并确认浏览器已授予麦克风权限。</p>
+        </section>
+
+        <!-- Bottom Prev/Next -->
+        <div class="pt-6 border-t border-gh-border dark:border-gh-darkBorder flex items-center justify-between gap-4">
+          <button onclick="switchDoc('overview')" class="px-4 py-2.5 rounded-lg border border-gh-border dark:border-gh-darkBorder hover:border-gh-accent text-sm text-left">
+            <div class="text-xs text-gh-muted dark:text-gh-darkMuted">上一篇</div>
+            <div class="font-semibold">← 文档总览</div>
+          </button>
+          <button onclick="switchDoc('lora')" class="px-4 py-2.5 rounded-lg border border-gh-border dark:border-gh-darkBorder hover:border-gh-accent text-sm text-right">
+            <div class="text-xs text-gh-muted dark:text-gh-darkMuted">下一篇</div>
+            <div class="font-semibold">Qwen2.5 LoRA 微调手册 →</div>
+          </button>
+        </div>
+      </article>
+
+      <!-- ==================== VIEW 3: LORA (README_LoRA.md) ==================== -->
+      <article id="doc-lora" class="doc-view doc-prose hidden space-y-8">
+        <div class="text-xs text-gh-muted dark:text-gh-darkMuted flex items-center gap-1.5">
+          <button onclick="switchDoc('overview')" class="hover:underline">Docs</button>
+          <span>/</span>
+          <span class="text-gh-text dark:text-gh-darkText font-medium">Qwen2.5 LoRA 微调实战手册</span>
+        </div>
+
+        <div class="border-b border-gh-border dark:border-gh-darkBorder pb-5 space-y-3">
+          <h1 class="text-3xl font-bold tracking-tight">Qwen2.5 LoRA 微调实战手册（文旅讲解模型）</h1>
+          <p class="text-gh-muted dark:text-gh-darkMuted">
+            单卡 16 GB 显存把 Qwen2.5-7B 训成“徽州 / 芜湖文旅讲解员”的完整流程，以及这一轮实际踩过的所有坑。
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-gh-bgSubtle dark:bg-gh-darkSubtle p-3.5 rounded-lg border border-gh-border dark:border-gh-darkBorder">
+            <div><span class="font-semibold">硬件：</span>RTX 2000 Ada Generation (16380 MiB)</div>
+            <div><span class="font-semibold">系统：</span>Win11 + WSL2 Ubuntu（训练 WSL / 推理 Ollama）</div>
+            <div><span class="font-semibold">环境：</span>conda <code>py312</code>, torch 2.9.0+cu126, transformers 5.27.1</div>
+            <div><span class="font-semibold">基座：</span><code>Qwen2.5-7B-Instruct</code> (HF 权重)</div>
+          </div>
+          <div class="p-3.5 rounded-lg border-l-4 border-gh-accent dark:border-gh-darkAccent bg-blue-50 dark:bg-blue-900/20 text-sm">
+            <strong>一句话结论：</strong>16 GB 卡训 7B 必须 <strong>4-bit QLoRA</strong>；<code>transformers 5.x</code> 与 4.x 有多处不兼容，不处理会在加载、分词、数据集构建与参数校验阶段崩掉。
+          </div>
+        </div>
+
+        <!-- 1. 目录结构 -->
+        <section id="lora-structure" class="space-y-3">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">1. 目录结构</h2>
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>text</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>/mnt/d/codes/AI/                     # 脚本与数据（Windows D 盘，方便编辑）
+├── data/
+│   └── tourism_qa.json              # instruction / input / output
+├── train_lora_qwen.py               # QLoRA 训练（自动识别 3B / 7B）
+├── expand_qa.py                     # 数据扩充（rule / llm 双模式）
+├── docx_to_qa.py                    # 导游录音 docx → QA
+└── lora_out/final/                  # 产出：adapter，约 40 MB
+
+/home/zhouwen/QWen2.5-7B/            # HF 权重，约 15 GB（必须放 ext4，不要放 /mnt）</code></pre>
+          </div>
+        </section>
+
+        <!-- 2. 快速开始 -->
+        <section id="lora-quickstart" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">2. 快速开始</h2>
+          <div class="p-3.5 rounded-lg border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-900/20 text-sm">
+            <strong>训练前必查：</strong>确认显存没被占用（<code>ollama ps</code> 输出为空）。Ollama 常驻会吃掉 5~7 GB，和 7B 一起必然 OOM。
+          </div>
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>bash</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>wsl -d Ubuntu -u zhouwen
+conda activate py312
+cd /mnt/d/codes/AI
+
+# ① 依赖（v5 必需，别漏）
+pip install -U transformers peft datasets accelerate bitsandbytes
+
+# ② 权重（约 15 GB，放家目录 ext4）
+modelscope download --model "Qwen/Qwen2.5-7B-Instruct" --local_dir ~/QWen2.5-7B
+
+# ③ 彻底离线，避免任何库偷偷联网卡 90 秒
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+
+# ④ 冒烟：只跑 20 步，3 分钟，验证显存/模板/掩码
+python train_lora_qwen.py --base /home/zhouwen/QWen2.5-7B --smoke 20
+
+# ⑤ 正式训练
+python train_lora_qwen.py --base /home/zhouwen/QWen2.5-7B --epochs 3
+
+# ⑥ 导出 adapter 并在 Ollama 挂载（见第 7 节）</code></pre>
+          </div>
+        </section>
+
+        <!-- 3. 数据集 -->
+        <section id="lora-dataset" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">3. 数据集与扩充</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm leading-relaxed">
+            <li><code>instruction</code> 写问题，<code>input</code> 永远留空，<code>output</code> 写答案（脚本也兼容 <code>question</code> / <code>answer</code>）；</li>
+            <li>答案建议 <strong>40~120 字</strong>，保持数字、年代、人名等高密度事实信息；</li>
+            <li><code>rule</code> 模式仅改写问法、答案原样复制，占比别超 <strong>30%</strong>；<code>llm</code> 模式在提示词里锁死了“不得新增年代、数字、人名、地名”。</li>
+          </ul>
+
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>bash</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>python expand_qa.py --in data/tourism_qa.json --mode rule --per-item 2   # 换问法，不联网
+python expand_qa.py --in data/tourism_qa.json --mode llm  --per-item 3   # 挖细节，质量高</code></pre>
+          </div>
+
+          <h3 class="text-lg font-semibold">规模与配比</h3>
+          <div class="overflow-x-auto rounded-lg border border-gh-border dark:border-gh-darkBorder">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gh-bgSubtle dark:bg-gh-darkSubtle border-b border-gh-border dark:border-gh-darkBorder">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">数据量</th>
+                  <th class="px-4 py-2.5 font-semibold">效果</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gh-border dark:divide-gh-darkBorder">
+                <tr><td class="px-4 py-2.5 font-mono">&lt; 100</td><td class="px-4 py-2.5">只能验证 pipeline，学不到东西</td></tr>
+                <tr><td class="px-4 py-2.5 font-mono">220</td><td class="px-4 py-2.5">能看出风格迁移，答案偶有事实漂移</td></tr>
+                <tr><td class="px-4 py-2.5 font-mono">500+</td><td class="px-4 py-2.5">7B + r=16 的稳定区间</td></tr>
+                <tr><td class="px-4 py-2.5 font-mono">跨地域样本</td><td class="px-4 py-2.5">若目标是“芜湖本地讲解”，异地样本控制在 30% 以内</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. 训练参数 -->
+        <section id="lora-params" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">4. 训练参数配置</h2>
+          <p class="text-sm">训练时必须使用 <code>tokenizer.apply_chat_template</code> 拼 ChatML，并将 prompt 段 <code>labels</code> 置为 <code>-100</code>，只对答案算 loss。</p>
+          <div class="overflow-x-auto rounded-lg border border-gh-border dark:border-gh-darkBorder">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gh-bgSubtle dark:bg-gh-darkSubtle border-b border-gh-border dark:border-gh-darkBorder">
+                <tr>
+                  <th class="px-3 py-2.5 font-semibold">参数</th>
+                  <th class="px-3 py-2.5 font-semibold">7B</th>
+                  <th class="px-3 py-2.5 font-semibold">3B</th>
+                  <th class="px-3 py-2.5 font-semibold">理由</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gh-border dark:divide-gh-darkBorder">
+                <tr><td class="px-3 py-2 font-medium">加载精度</td><td class="px-3 py-2">4-bit nf4 + 双重量化 + bf16</td><td class="px-3 py-2">fp16 / bf16 直接加载</td><td class="px-3 py-2 text-gh-muted dark:text-gh-darkMuted">7B fp16 权重就 14 GB，必 OOM</td></tr>
+                <tr><td class="px-3 py-2 font-medium">batch × 累积</td><td class="px-3 py-2 font-mono">1 × 16</td><td class="px-3 py-2 font-mono">4 × 4</td><td class="px-3 py-2 text-gh-muted dark:text-gh-darkMuted">等效 batch 16</td></tr>
+                <tr><td class="px-3 py-2 font-medium">学习率</td><td class="px-3 py-2 font-mono">1e-4</td><td class="px-3 py-2 font-mono">2e-4</td><td class="px-3 py-2 text-gh-muted dark:text-gh-darkMuted">小模型可激进</td></tr>
+                <tr><td class="px-3 py-2 font-medium">epoch</td><td class="px-3 py-2 font-mono">3</td><td class="px-3 py-2 font-mono">3</td><td class="px-3 py-2 text-gh-muted dark:text-gh-darkMuted">eval_loss 反弹就降到 2</td></tr>
+                <tr><td class="px-3 py-2 font-medium">max_len</td><td class="px-3 py-2 font-mono">1024</td><td class="px-3 py-2 font-mono">1024</td><td class="px-3 py-2 text-gh-muted dark:text-gh-darkMuted">单条讲解不超此长度</td></tr>
+                <tr><td class="px-3 py-2 font-medium">LoRA r / alpha</td><td class="px-3 py-2 font-mono">16 / 32</td><td class="px-3 py-2 font-mono">16 / 32</td><td class="px-3 py-2 text-gh-muted dark:text-gh-darkMuted">40M 可训参数，占 0.53%</td></tr>
+                <tr><td class="px-3 py-2 font-medium">target_modules</td><td class="px-3 py-2 font-mono text-xs">q,k,v,o,gate,up,down_proj</td><td class="px-3 py-2">同左</td><td class="px-3 py-2 text-gh-muted dark:text-gh-darkMuted">只训 q,v 效果明显更差</td></tr>
+                <tr><td class="px-3 py-2 font-medium">优化器</td><td class="px-3 py-2 font-mono text-xs">paged_adamw_8bit</td><td class="px-3 py-2 font-mono text-xs">adamw_torch</td><td class="px-3 py-2 text-gh-muted dark:text-gh-darkMuted">避免优化器状态挤爆显存</td></tr>
+                <tr><td class="px-3 py-2 font-medium">梯度检查点</td><td class="px-3 py-2">开，<code>use_reentrant=False</code></td><td class="px-3 py-2">开</td><td class="px-3 py-2 text-gh-muted dark:text-gh-darkMuted">再省约 30% 显存</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 6. 排错表 -->
+        <section id="lora-troubleshoot" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">6. 排错表（本轮真实命中）</h2>
+          <div class="overflow-x-auto rounded-lg border border-gh-border dark:border-gh-darkBorder">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gh-bgSubtle dark:bg-gh-darkSubtle border-b border-gh-border dark:border-gh-darkBorder">
+                <tr>
+                  <th class="px-3 py-2.5 font-semibold">报错</th>
+                  <th class="px-3 py-2.5 font-semibold">根因</th>
+                  <th class="px-3 py-2.5 font-semibold">修法</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gh-border dark:divide-gh-darkBorder text-xs sm:text-sm">
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-xs">Repo id must use alphanumeric chars ...</td>
+                  <td class="px-3 py-2.5">相对路径不存在，被当成 HF repo id 校验</td>
+                  <td class="px-3 py-2.5">改成绝对路径 <code>/home/zhouwen/QWen2.5-7B</code>；<code>~</code> 不会自动展开</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-xs">Kernel repository 'kernels-community/rotary' could not verify...</td>
+                  <td class="px-3 py-2.5">transformers v5 kernelize 联网校验</td>
+                  <td class="px-3 py-2.5"><code>use_kernels=False</code> + <code>HF_HUB_OFFLINE=1</code></td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-xs">OverflowError ... tokenizers.Encoding</td>
+                  <td class="px-3 py-2.5">分词结果直接塞进 Dataset</td>
+                  <td class="px-3 py-2.5">用 <code>to_ids()</code> 取 <code>.ids</code></td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-xs">ValueError: max() iterable argument is empty</td>
+                  <td class="px-3 py-2.5">数据集被 filter 清空（标签全 -100）</td>
+                  <td class="px-3 py-2.5">改用纯 Python 构建 + 打印跳过原因</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-xs">unexpected keyword argument 'warmup_ratio'</td>
+                  <td class="px-3 py-2.5">transformers v5.x 移除 <code>warmup_ratio</code></td>
+                  <td class="px-3 py-2.5">改用 <code>warmup_steps=0.03</code>（v5 直接支持浮点比例）</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-xs">CUDA out of memory（加载就炸）</td>
+                  <td class="px-3 py-2.5">7B 走了 fp16；或参数规模估算低估</td>
+                  <td class="px-3 py-2.5">按 safetensors 实际字节数判断是否 &gt;5B 再决定 4-bit</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-xs">bash: conda: command not found</td>
+                  <td class="px-3 py-2.5">Ubuntu 默认 <code>.bashrc</code> 非交互模式提前 return</td>
+                  <td class="px-3 py-2.5">在 <code>~/.profile</code> 追加 <code>source ~/miniconda3/etc/profile.d/conda.sh</code></td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-xs">PowerShell profile.ps1 禁止运行脚本</td>
+                  <td class="px-3 py-2.5">执行策略 Restricted</td>
+                  <td class="px-3 py-2.5"><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. 训练后：导出与挂载 -->
+        <section id="lora-export" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">7. 训练后：导出与挂载</h2>
+          <p class="text-sm">Ollama 里的 <code>.gguf</code> 只能推理，不能训练；LoRA 训完要转成 GGUF 才能挂回去（推荐 adapter 直连方案，产物不到 100 MB）：</p>
+
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>bash</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>python convert_lora_to_gguf.py --base ~/QWen2.5-7B --adapter ./lora_out/final \
+       --outfile qwen25-tourism-lora.gguf</code></pre>
+          </div>
+
+          <h3 class="text-lg font-semibold">编写 Modelfile</h3>
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>dockerfile</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code># Modelfile —— FROM 必须与训练基座同源同精度
+FROM qwen2.5:7b-instruct
+ADAPTER ./qwen25-tourism-lora.gguf
+PARAMETER temperature 0.7
+PARAMETER top_p 0.9
+SYSTEM 你是徽州与芜湖文旅讲解员，只回答与景点、历史、民俗、路线相关的问题。</code></pre>
+          </div>
+
+          <h3 class="text-lg font-semibold">在 Windows Ollama 中挂载运行</h3>
+          <div class="code-block relative rounded-lg border border-gh-border dark:border-gh-darkBorder bg-gh-bgSubtle dark:bg-gh-darkSubtle overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-b border-gh-border dark:border-gh-darkBorder">
+              <span>powershell</span>
+              <button class="copy-btn hover:text-gh-text dark:hover:text-gh-darkText">复制</button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm overflow-x-auto"><code>ollama create tourism-7b -f Modelfile
+ollama run tourism-7b "承志堂为什么叫民间小故宫？"</code></pre>
+          </div>
+        </section>
+
+        <!-- 8. 验收清单 -->
+        <section id="lora-checklist" class="space-y-4">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">8. 验收清单（可勾选）</h2>
+
+          <div class="space-y-4 text-sm">
+            <div>
+              <h3 class="font-semibold mb-2">冒烟阶段（<code>--smoke 20</code>）</h3>
+              <div class="space-y-2">
+                <label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" class="mt-1 rounded border-gh-border" /><span><code>[env] GPU ... 15.9 GiB</code> —— WSL GPU 直通正常</span></label>
+                <label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" class="mt-1 rounded border-gh-border" /><span><code>估算参数量 7.6xB -&gt; 4-bit QLoRA</code> —— 精度策略正确</span></label>
+                <label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" class="mt-1 rounded border-gh-border" /><span><code>[check] 第一条解码</code> 里能看到 <code>&lt;|im_start|&gt;user</code> 与 <code>&lt;|im_end|&gt;</code></span></label>
+                <label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" class="mt-1 rounded border-gh-border" /><span><code>[vram] 峰值</code> 在 11~14 GiB</span></label>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="font-semibold mb-2">正式训练</h3>
+              <div class="space-y-2">
+                <label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" class="mt-1 rounded border-gh-border" /><span><code>trainable params</code> 约 40M（0.53%），低于 10M 说明 target_modules 没生效</span></label>
+                <label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" class="mt-1 rounded border-gh-border" /><span>loss 从 2.x 降到 1.x；开局就 0.3 以下说明掩码失效</span></label>
+                <label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" class="mt-1 rounded border-gh-border" /><span><code>eval_loss</code> 第二个 epoch 后不反弹，反弹就降 epoch</span></label>
+                <label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" class="mt-1 rounded border-gh-border" /><span>产出 <code>lora_out/final/adapter_model.safetensors</code>，约 40 MB</span></label>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="font-semibold mb-2">推理验收</h3>
+              <div class="space-y-2">
+                <label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" class="mt-1 rounded border-gh-border" /><span>回答里出现训练数据中的具体事实（“五百年民间生活看承志堂”、“60 万两白银”）</span></label>
+                <label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" class="mt-1 rounded border-gh-border" /><span>问无关话题时会拒答或收敛，说明 SYSTEM 生效</span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. 省时提示 -->
+        <section id="lora-tips" class="space-y-3">
+          <h2 class="text-2xl font-bold border-b border-gh-border dark:border-gh-darkBorder pb-2">9. 省时提示</h2>
+          <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
+            <li>先用 <strong>3B</strong> 跑通格式（<code>--base ~/QWen2.5-3B-Instruct --bs 4 --accum 4 --lr 2e-4</code>），一轮几分钟，数据定稿后再上 7B。</li>
+            <li>训练前 <code>export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1</code>，比事后分析超时快得多。</li>
+            <li>日志一定落盘：<code>python train_lora_qwen.py 2&gt;&amp;1 | tee train_$(date +%H%M).log</code>，中途崩了还能看出崩在第几步。</li>
+            <li>220 条数据只够验证链路。真要出效果，下一步是补新素材（西递、徽州古城、芜湖实地），不是继续对同一份录音换问法。</li>
+          </ul>
+        </section>
+
+        <!-- Bottom Prev -->
+        <div class="pt-6 border-t border-gh-border dark:border-gh-darkBorder flex items-center justify-between gap-4">
+          <button onclick="switchDoc('frontend')" class="px-4 py-2.5 rounded-lg border border-gh-border dark:border-gh-darkBorder hover:border-gh-accent text-sm text-left">
+            <div class="text-xs text-gh-muted dark:text-gh-darkMuted">上一篇</div>
+            <div class="font-semibold">← 全息屏 AI 数字人前端</div>
+          </button>
+          <button onclick="switchDoc('overview')" class="px-4 py-2.5 rounded-lg border border-gh-border dark:border-gh-darkBorder hover:border-gh-accent text-sm text-right">
+            <div class="text-xs text-gh-muted dark:text-gh-darkMuted">返回</div>
+            <div class="font-semibold">文档总览 →</div>
+          </button>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Right Sidebar: On This Page -->
+    <aside class="hidden xl:block w-60 shrink-0 sticky top-16 h-screen overflow-y-auto py-8 pr-6">
+      <div class="text-xs font-semibold uppercase tracking-wider text-gh-muted dark:text-gh-darkMuted mb-3">本页目录</div>
+      <ul id="tocList" class="space-y-1.5 text-xs text-gh-muted dark:text-gh-darkMuted border-l border-gh-border dark:border-gh-darkBorder pl-3">
+        <!-- Populated dynamically -->
+      </ul>
+    </aside>
+
+  </div>
+
+  <script>
+    // ---- Theme Management ----
+    const htmlEl = document.documentElement;
+    if (localStorage.getItem('docs_theme') === 'dark') {
+      htmlEl.classList.add('dark');
+    }
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      localStorage.setItem('docs_theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // ---- Mobile Sidebar ----
+    const leftSidebar = document.getElementById('leftSidebar');
+    const mobileBackdrop = document.getElementById('mobileBackdrop');
+    function closeMobileMenu() {
+      leftSidebar.classList.add('-translate-x-full');
+      mobileBackdrop.classList.add('hidden');
+    }
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      leftSidebar.classList.toggle('-translate-x-full');
+      mobileBackdrop.classList.toggle('hidden');
+    });
+    mobileBackdrop.addEventListener('click', closeMobileMenu);
+
+    // ---- Document Switching & Dynamic TOC ----
+    let currentDoc = 'overview';
+
+    function switchDoc(docName, scrollTop = true) {
+      currentDoc = docName;
+      document.querySelectorAll('.doc-view').forEach(el => el.classList.add('hidden'));
+      const activeEl = document.getElementById('doc-' + docName);
+      if (activeEl) activeEl.classList.remove('hidden');
+
+      // Highlight left nav button
+      document.querySelectorAll('.nav-doc-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-nav') === docName;
+        btn.classList.toggle('bg-gh-bgSubtle', isTarget);
+        btn.classList.toggle('dark:bg-gh-darkSubtle', isTarget);
+        btn.classList.toggle('text-gh-accent', isTarget);
+        btn.classList.toggle('dark:text-gh-darkAccent', isTarget);
+      });
+
+      buildTOC(activeEl);
+      closeMobileMenu();
+      if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpTo(docName, anchorId) {
+      if (currentDoc !== docName) {
+        switchDoc(docName, false);
+      } else {
+        closeMobileMenu();
+      }
+      setTimeout(() => {
+        const target = document.getElementById(anchorId);
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      }, 30);
+    }
+
+    function buildTOC(container) {
+      const tocList = document.getElementById('tocList');
+      tocList.innerHTML = '';
+      if (!container) return;
+      const headings = container.querySelectorAll('section[id] > h2');
+      if (headings.length === 0) {
+        tocList.innerHTML = '<li class="text-gh-muted/70">暂无子章节</li>';
+        return;
+      }
+      headings.forEach(h2 => {
+        const secId = h2.parentElement.id;
+        const li = document.createElement('li');
+        li.innerHTML = `<a href="#${secId}" class="block py-0.5 hover:text-gh-accent dark:hover:text-gh-darkAccent transition">${h2.textContent}</a>`;
+        tocList.appendChild(li);
+      });
+    }
+
+    // ---- Copy Code Buttons ----
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const code = btn.closest('.code-block').querySelector('pre code').innerText;
+        navigator.clipboard.writeText(code).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = '已复制!';
+          setTimeout(() => btn.textContent = orig, 1500);
+        });
+      });
+    });
+
+    // ---- Instant Search ----
+    const searchIndex = [];
+    document.querySelectorAll('.doc-view').forEach(view => {
+      const docId = view.id.replace('doc-', '');
+      const docTitle = view.querySelector('h1')?.textContent || docId;
+      view.querySelectorAll('section[id]').forEach(sec => {
+        const h2 = sec.querySelector('h2')?.textContent || '';
+        const text = sec.innerText.replace(/\s+/g, ' ').trim();
+        searchIndex.push({ docId, docTitle, secId: sec.id, title: h2, text });
+      });
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        searchResults.classList.add('hidden');
+        return;
+      }
+      const matches = searchIndex.filter(item =>
+        item.title.toLowerCase().includes(q) || item.text.toLowerCase().includes(q)
+      ).slice(0, 8);
+
+      if (matches.length === 0) {
+        searchResults.innerHTML = '<div class="p-3 text-xs text-gh-muted">未找到相关文档内容</div>';
+      } else {
+        searchResults.innerHTML = matches.map(m => `
+          <button onclick="selectSearch('${m.docId}','${m.secId}')" class="w-full text-left p-3 hover:bg-gh-bgSubtle dark:hover:bg-gh-darkBg transition">
+            <div class="text-xs text-gh-accent dark:text-gh-darkAccent font-medium">${m.docTitle}</div>
+            <div class="text-sm font-semibold mt-0.5">${m.title}</div>
+          </button>
+        `).join('');
+      }
+      searchResults.classList.remove('hidden');
+    });
+
+    window.selectSearch = function(docId, secId) {
+      searchResults.classList.add('hidden');
+      searchInput.value = '';
+      jumpTo(docId, secId);
+    };
+
+    document.addEventListener('click', (e) => {
+      if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+        searchResults.classList.add('hidden');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    // Init
+    switchDoc('overview', false);
+  </script>
+<script>window.parent.postMessage({ action: "ready" }, "*"); 
+ 
+window.console = new Proxy(console, {
+  get(target, prop) {
+    if (['log', 'warn', 'error'].includes(prop)) {
+      return new Proxy(target[prop], {
+        apply(fn, thisArg, args) {
+          fn.apply(thisArg, args);
+          window.parent.postMessage({ action: 'console', 
+            type: prop, 
+            args: args.map((arg) => {
+              try {
+                return JSON.stringify(arg).replace(/^["']|["']$/g, '');
+              } catch (e) {
+                return arg;
+              }
+            }) 
+          }, '*');
+        }
+      });
+    }
+    return target[prop];
+  }
+});
+</script></body>
+</html>
