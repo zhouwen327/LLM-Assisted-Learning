@@ -3,20 +3,23 @@
 QA 数据集自动扩充：把已有 (instruction, output) 扩成更多条。
 
 两种模式：
-  1) --mode llm   调大模型：每条原有 QA 生成「换问法 + 挖细节」共 N 条新问答（推荐，质量高）
-  2) --mode rule  不联网：用问法模板改写同一个答案（产量大但只是换皮，建议占比<30%）
+  1) --mode llm   调本地 Ollama（默认 qwen2.5:7b）：每条原有 QA 生成「换问法 + 挖细节」共 N 条新问答
+  2) --mode rule  不调模型：用问法模板改写同一个答案（产量大但只是换皮，建议占比<30%）
 
 用法：
+  # 规则模式
   python expand_qa.py --in data/tourism_qa.json --mode rule --per-item 2
-  set LLM_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
-  set LLM_API_KEY=xxx
+
+  # Ollama 模式（确保已执行 ollama pull qwen2.5:7b 且服务已启动）
   python expand_qa.py --in data/tourism_qa.json --mode llm --per-item 3 --out data/tourism_qa_big.json
+  # 指定其他模型或地址：
+  python expand_qa.py --in data/tourism_qa.json --mode llm --model qwen2.5:7b --ollama-url http://127.0.0.1:11434
 
 特点：
   - 追加写、按「规范化问题」去重，重复跑不会产生重复条目
-  - 每条新答案都会做长度与「不得编造」的粗校验，异常条目丢弃并打印
+  - 每条新答案都会做长度校验，异常条目丢弃并打印
 """
-import argparse, json, os, random, re, sys
+import argparse, json, os, random, re
 
 NORM = lambda s: re.sub(r"[\s，。？！、,.?!“”\"'：:；;（）()]", "", s or "")
 
@@ -45,7 +48,7 @@ def rule_expand(items, per_item, rng=random):
     return out
 
 
-# ---------- LLM 模式：换问法 + 挖细节 ----------
+# ---------- LLM 模式：本地 Ollama (qwen2.5:7b) ----------
 PROMPT = """你在为一个徽州/芜湖文旅讲解大模型准备训练数据。下面是一条已有的问答：
 
 问题：{q}
@@ -59,41 +62,64 @@ PROMPT = """你在为一个徽州/芜湖文旅讲解大模型准备训练数据�
 5. 严格输出 JSON 数组：[{{"instruction":"...","output":"..."}}]，不要解释、不要代码块。"""
 
 
-def call_llm(prompt):
+def call_ollama(prompt, base_url, model):
     import requests
-    base = os.environ.get("LLM_BASE_URL", "https://ark.cn-beijing.volces.com/api/v3").rstrip("/")
-    r = requests.post(f"{base}/chat/completions",
-                      headers={"Authorization": f"Bearer {os.environ.get('LLM_API_KEY','')}",
-                               "Content-Type": "application/json"},
-                      json={"model": os.environ.get("LLM_MODEL", "doubao-pro-32k"),
-                            "messages": [{"role": "user", "content": prompt}],
-                            "temperature": 0.8},
-                      timeout=120)
+    base = base_url.strip().rstrip("/")
+    if not base.startswith(("http://", "https://")):
+        base = "http://" + base
+    r = requests.post(
+        f"{base}/api/chat",
+        json={
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            "stream": False,
+            "options": {"temperature": 0.7, "num_predict": 1024},
+        },
+        timeout=120,
+    )
     r.raise_for_status()
-    return r.json()["choices"][0]["message"]["content"]
+    return r.json()["message"]["content"]
 
 
 def parse_arr(s):
-    s = re.sub(r"^```(json)?|```$", "", s.strip(), flags=re.M).strip()
+    s = re.sub(r"<think>.*?</think>", "", s, flags=re.S)
+    s = re.sub(r"^```(?:json)?|```$", "", s.strip(), flags=re.M).strip()
     i, j = s.find("["), s.rfind("]")
-    if i < 0:
-        return []
+    if i >= 0 and j > i:
+        try:
+            data = json.loads(s[i:j + 1])
+            if isinstance(data, list):
+                return data
+        except json.JSONDecodeError:
+            pass
     try:
-        return json.loads(s[i:j + 1])
+        obj = json.loads(s)
+        if isinstance(obj, dict):
+            for v in obj.values():
+                if isinstance(v, list):
+                    return v
     except json.JSONDecodeError:
-        return []
+        pass
+    return []
 
 
-def llm_expand(items, per_item, limit=None):
+def llm_expand(items, per_item, base_url, model, limit=None):
     out = []
     todo = items[:limit] if limit else items
     for i, it in enumerate(todo, 1):
         try:
-            got = parse_arr(call_llm(PROMPT.format(q=it["instruction"], a=it["output"], n=per_item)))
+            raw = call_ollama(
+                PROMPT.format(q=it["instruction"], a=it["output"], n=per_item),
+                base_url,
+                model,
+            )
+            got = parse_arr(raw)
         except Exception as e:
             print(f"[warn] #{i} 失败: {e}")
             continue
         for g in got:
+            if not isinstance(g, dict):
+                continue
             q, a = str(g.get("instruction", "")).strip(), str(g.get("output", "")).strip()
             if len(q) >= 6 and 25 <= len(a) <= 400:
                 out.append({"instruction": q, "input": "", "output": a})
@@ -109,11 +135,15 @@ def main():
     ap.add_argument("--mode", choices=["rule", "llm"], default="rule")
     ap.add_argument("--per-item", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0, help="llm 模式只处理前 N 条，0=全部")
+    ap.add_argument("--ollama-url", default=os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434"))
+    ap.add_argument("--model", default=os.environ.get("OLLAMA_MODEL", "qwen2.5:7b"))
     args = ap.parse_args()
 
-    base = json.load(open(args.inp, encoding="utf-8"))
+    with open(args.inp, encoding="utf-8") as f:
+        base = json.load(f)
+
     new = rule_expand(base, args.per_item) if args.mode == "rule" else \
-        llm_expand(base, args.per_item, args.limit or None)
+        llm_expand(base, args.per_item, args.ollama_url, args.model, args.limit or None)
 
     seen, merged = set(), []
     for it in base + new:
@@ -126,10 +156,10 @@ def main():
                        "output": it["output"].strip()})
 
     out = args.out or args.inp
-    json.dump(merged, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    print(f"[done] {len(base)} -> {len(merged)} 条（新增 {len(merged)-len(base)}），写入 {out}")
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(merged, f, ensure_ascii=False, indent=2)
+    print(f"[done] {len(base)} -> {len(merged)} 条（新增 {len(merged) - len(base)}），写入 {out}")
 
 
 if __name__ == "__main__":
     main()
-#（注：内容由AI生成）
